@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+body { @apply bg-bg font-sans text-sm text-fg antialiased; }
+::selection { background: #2b2b33; }
+* { scrollbar-width: thin; scrollbar-color: #2a2a31 transparent; }

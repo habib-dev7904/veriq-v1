@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RunStatus {
+  RUNNING
+  PASSED
+  FAILED
+  ERROR
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String?
+  googleId     String?   @unique
+  createdAt    DateTime  @default(now())
+  projects     Project[]
+}
+
+model Project {
+  id        String            @id @default(cuid())
+  name      String
+  userId    String?
+  user      User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+  agents    AgentConnection[]
+  tests     TestCase[]
+
+  @@index([userId, createdAt])
+}
+
+model AgentConnection {
+  id            String     @id @default(cuid())
+  projectId     String
+  project       Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name          String
+  url           String
+  method        String     @default("POST")
+  headers       Json       @default("{}")
+  bodyTemplate  String
+  timeoutMs     Int        @default(30000)
+  outputPath    String
+  toolCallsPath String?
+  createdAt     DateTime   @default(now())
+  tests         TestCase[]
+}
+
+model TestCase {
+  id              String          @id @default(cuid())
+  projectId       String
+  project         Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  agentId         String
+  agent           AgentConnection @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  name            String
+  task            String
+  expectedOutcome String
+  assertions      Json            @default("[]")
+  createdAt       DateTime        @default(now())
+  runs            TestRun[]
+}
+
+model TestRun {
+  id               String    @id @default(cuid())
+  testId           String
+  test             TestCase  @relation(fields: [testId], references: [id], onDelete: Cascade)
+  status           RunStatus @default(RUNNING)
+  startedAt        DateTime  @default(now())
+  durationMs       Int?
+  httpStatus       Int?
+  requestSnapshot  Json      @default("{}")
+  responseBody     Json?
+  output           String?
+  toolCalls        Json      @default("[]")
+  assertionResults Json      @default("[]")
+  summary          String?
+  errorType        String?
+  errorMessage     String?
+
+  @@index([testId, startedAt])
+  @@index([startedAt])
+}

@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: veriq
+      POSTGRES_PASSWORD: veriq
+      POSTGRES_DB: veriq
+    ports: ["5432:5432"]
+    volumes: ["veriq-data:/var/lib/postgresql/data"]
+volumes:
+  veriq-data:
